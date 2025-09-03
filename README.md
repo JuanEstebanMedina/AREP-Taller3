@@ -1,16 +1,15 @@
-# Minimal Web Framework
+# MicroSpringBoot Framework
 
-A lightweight HTTP server framework implemented in Java that allows developers to create web applications with REST endpoints and serve static files. The framework provides a simple and intuitive API similar to Spark Java.
+A lightweight Spring Boot-inspired framework implemented in Java that provides automatic component scanning, annotation-based REST endpoints, and static file serving capabilities.
 
 ## Features
 
-- Lambda-based REST endpoint definition
-- Static file serving (HTML, CSS, JS, images)
-- Query parameter extraction
-- Automatic content-type detection
-- Simple routing system
-- Directory path security
-- Easy-to-use API for defining services
+- Spring-like annotations (`@RestController`, `@GetMapping`, `@RequestParam`)
+- Automatic component scanning for controllers
+- Static file serving with content type detection
+- Query parameter extraction and handling
+- Support for serving binary files (images, etc.)
+- Path security (prevents directory traversal)
 
 ## Getting Started
 
@@ -43,80 +42,67 @@ mvn clean install
 
 ## Usage
 
-### Creating a Web Application
+### Creating a REST Controller
 
 ```java
-public class WebApplication {
-    public static void main(String[] args) throws IOException, URISyntaxException {
-        // Define static files location
-        staticfiles("/public");
-        
-        // Define REST endpoints using lambda expressions
-        get("/hello", (req, res) -> "Hello " + req.getValue("name"));
-        get("/pi", (req, res) -> String.valueOf(Math.PI));
-        
-        // Start the server
-        startServer(8080);
+@RestController
+public class GreetingController {
+
+    @GetMapping("/greeting")
+    public static String greeting(@RequestParam(value = "name", defaultValue = "World") String name) {
+        return "Hello " + name;
     }
 }
 ```
 
-### Running the Application
+### Starting the Server
 
-1. Start the application using Maven:
-```bash
-mvn exec:java
+```java
+public class MicroSpringBoot {
+    public static void main(String[] args) throws IOException, URISyntaxException {
+        HttpServer.runServer(35000);
+    }
+}
 ```
 
-2. The server will start on port 8080. You can access it at:
-```
-http://localhost:8080
-```
+The framework will automatically:
+1. Scan for classes annotated with `@RestController`
+2. Register methods annotated with `@GetMapping`
+3. Handle request parameters using `@RequestParam`
+4. Serve static files from the `public` directory
 
-## Usage
+### Static Files
 
-### Static File Serving
-
-The server will serve static files from the `public` directory. By default, accessing the root URL will serve `index.html`.
-
-Supported file types include:
+Place your static files in the `public` directory:
 - HTML files
 - CSS files
 - JavaScript files
-- Images (PNG, JPG, ICO)
-
-### API Endpoints
-
-The server includes a basic API endpoint:
-
-- `/api/hello?name=[yourname]`: Returns a greeting message with the provided name parameter
-- `/api/pi`: Returns the value of PI
-
-### Example
-
-1. Access the main page at `http://localhost:8080`
-2. You'll see a page with a cat image, a field to put your cat name and a button to submit
-3. Upon submission, the server will respond with a greeting message
+- Images (JPG, PNG, GIF, ICO)
 
 ## Project Structure
 
-- `src/main/java/escuelaing/edu/co/httpserver/`: Contains the main server framework implementation
-- `public/`: Contains static files served by the server
-  - `index.html`: Main webpage
-  - `script.js`: Frontend JavaScript
-  - `styles.css`: CSS styles
-  - `img/`: Directory containing images
+```
+src/
+  main/
+    java/
+      co.escuelaing.arep.microspringboot/
+        annotations/           # Framework annotations
+        httpserver/           # Core server implementation
+        examples/             # Example controllers
+public/                      # Static files directory
+```
 
-## Testing
+## API Endpoints
 
-The project includes automated tests to verify its functionality. The tests cover:
+Access REST endpoints through the `/api` prefix:
+- `http://localhost:35000/api/greeting?name=[UserName]`
 
-- Static file serving
-- REST endpoint handling
-- Query parameter extraction
-- 404 error handling
+Access static files directly:
+- `http://localhost:35000/index.html`
+- `http://localhost:35000/styles.css`
+- `http://localhost:35000/img/logo.png`
 
-### Running the Tests
+## Running Tests
 
 Execute the tests using Maven:
 
@@ -124,6 +110,11 @@ Execute the tests using Maven:
 mvn test
 ```
 
+The test suite includes:
+- Controller request handling
+- Static file serving
+- Content type detection
+- Error handling (404)
 
 ## Built With
 
